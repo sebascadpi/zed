@@ -47,6 +47,12 @@ pub struct WorkspaceSettings {
     pub zoomed_padding: bool,
     pub window_decorations: settings::WindowDecorations,
     pub focus_follows_mouse: FocusFollowsMouse,
+    pub detached_windows: DetachedWindowsSettings,
+}
+
+#[derive(Copy, Clone, Deserialize)]
+pub struct DetachedWindowsSettings {
+    pub close_when_empty: bool,
 }
 
 #[cfg(target_os = "macos")]
@@ -152,6 +158,13 @@ impl Settings for WorkspaceSettings {
             fullscreen_mode: workspace.fullscreen_mode.unwrap(),
             zoomed_padding: workspace.zoomed_padding.unwrap(),
             window_decorations: workspace.window_decorations.unwrap(),
+            detached_windows: DetachedWindowsSettings {
+                close_when_empty: workspace
+                    .detached_windows
+                    .unwrap()
+                    .close_when_empty
+                    .unwrap_or(true),
+            },
             focus_follows_mouse: FocusFollowsMouse {
                 enabled: workspace
                     .focus_follows_mouse

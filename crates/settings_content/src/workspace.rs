@@ -176,6 +176,9 @@ pub struct WorkspaceSettingsContent {
     /// Whether the focused panel follows the mouse location
     /// Default: false
     pub focus_follows_mouse: Option<FocusFollowsMouse>,
+    /// Behavior of windows created by `workspace::MoveActiveItemToNewWindow` and
+    /// `workspace::MoveItemToPaneOrWindowInDirection`.
+    pub detached_windows: Option<DetachedWindowsSettingsContent>,
 }
 
 #[with_fallible_options]
@@ -1221,4 +1224,13 @@ impl DocumentSymbols {
 pub struct FocusFollowsMouse {
     pub enabled: Option<bool>,
     pub debounce_ms: Option<u64>,
+}
+
+#[with_fallible_options]
+#[derive(Copy, Clone, PartialEq, Default, Serialize, Deserialize, JsonSchema, MergeFrom, Debug)]
+pub struct DetachedWindowsSettingsContent {
+    /// Whether a detached window closes once its last item is closed or moved away.
+    ///
+    /// Default: true
+    pub close_when_empty: Option<bool>,
 }
