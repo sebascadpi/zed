@@ -1,4 +1,5 @@
 pub mod active_file_name;
+mod detached_windows;
 pub mod dock;
 pub mod history_manager;
 pub mod invalid_item_view;
@@ -29,6 +30,9 @@ pub mod welcome;
 pub mod workspace_error;
 mod workspace_settings;
 
+pub use detached_windows::{
+    ActivatePaneOrWindowInDirection, MoveActiveItemToNewWindow, MoveItemToPaneOrWindowInDirection,
+};
 pub use dock::Panel;
 pub use multi_workspace::{
     CloseWorkspaceSidebar, DraggedSidebar, FocusWorkspaceSidebar, MoveProjectDown,
@@ -1736,6 +1740,9 @@ pub struct Workspace {
     active_call: Option<(GlobalAnyActiveCall, Vec<Subscription>)>,
     leader_updates_tx: mpsc::UnboundedSender<(PeerId, proto::UpdateFollowers)>,
     database_id: Option<WorkspaceId>,
+    window_order: i64,
+    is_detached: bool,
+    closing_detached_window: bool,
     app_state: Arc<AppState>,
     dispatching_keystrokes: Rc<RefCell<DispatchingKeystrokes>>,
     _subscriptions: Vec<Subscription>,
@@ -2255,6 +2262,9 @@ impl Workspace {
             dirty_items: Default::default(),
             active_call,
             database_id: workspace_id,
+            window_order: 0,
+            is_detached: false,
+            closing_detached_window: false,
             app_state,
             _observe_current_user,
             _apply_leader_updates,
@@ -6514,6 +6524,7 @@ impl Workspace {
                 cx.emit(Event::ItemRemoved {
                     item_id: item.item_id(),
                 });
+                self.close_if_detached_and_empty(window, cx);
             }
             pane::Event::Focus => {
                 window.invalidate_character_coordinates();
@@ -8605,6 +8616,21 @@ impl Workspace {
                     workspace.activate_previous_window(cx)
                 }),
             )
+            .on_action(
+                cx.listener(|workspace, _: &MoveActiveItemToNewWindow, window, cx| {
+                    workspace.move_active_item_to_new_window(window, cx)
+                }),
+            )
+            .on_action(cx.listener(
+                |workspace, action: &ActivatePaneOrWindowInDirection, window, cx| {
+                    workspace.activate_pane_or_window_in_direction(action.direction, window, cx)
+                },
+            ))
+            .on_action(cx.listener(
+                |workspace, action: &MoveItemToPaneOrWindowInDirection, window, cx| {
+                    workspace.move_item_to_pane_or_window_in_direction(action, window, cx)
+                },
+            ))
             .on_action(cx.listener(|workspace, _: &ActivatePaneLeft, window, cx| {
                 workspace.activate_pane_in_direction(SplitDirection::Left, window, cx)
             }))
