@@ -335,6 +335,12 @@
     "enabled": false,
     "debounce_ms": 250,
   },
+  // Settings for windows that share the project of another window, created by
+  // `workspace::MoveActiveItemToNewWindow` or `workspace::MoveItemToPaneOrWindowInDirection`.
+  "detached_windows": {
+    // Whether a detached window closes once its last item is closed or moved away.
+    "close_when_empty": true,
+  },
   // Determines how snippets are sorted relative to other completion items.
   //
   // 1. Place snippets at the top of the completion list:

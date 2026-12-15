@@ -53,6 +53,8 @@ mod bookmarks;
 #[cfg(test)]
 mod code_completion_tests;
 #[cfg(test)]
+mod detached_window_tests;
+#[cfg(test)]
 mod edit_prediction_tests;
 #[cfg(test)]
 mod editor_block_comment_tests;

@@ -280,6 +280,7 @@ pub struct Dock {
     active_panel_index: Option<usize>,
     focus_handle: FocusHandle,
     restoration: DockRestoreState,
+    opens_starting_panels: bool,
     zoom_layer_open: bool,
     modal_layer: Entity<ModalLayer>,
     _subscriptions: [Subscription; 2],
@@ -447,6 +448,7 @@ impl Dock {
                 focus_handle: focus_handle.clone(),
                 _subscriptions: [focus_subscription, zoom_subscription],
                 restoration: DockRestoreState::Restoring { pending: None },
+                opens_starting_panels: true,
                 zoom_layer_open: false,
                 modal_layer,
             }
@@ -502,6 +504,10 @@ impl Dock {
 
     pub fn is_open(&self) -> bool {
         self.is_open
+    }
+
+    pub(crate) fn keep_starting_panels_closed(&mut self) {
+        self.opens_starting_panels = false;
     }
 
     fn resizable(&self, cx: &App) -> bool {
@@ -806,7 +812,7 @@ impl Dock {
 
         self.replay_pending_serialized_state(window, cx);
 
-        if panel.read(cx).starts_open(window, cx) {
+        if self.opens_starting_panels && panel.read(cx).starts_open(window, cx) {
             self.activate_panel_internal(index, window, cx);
             self.set_open_internal(true, window, cx);
         }
@@ -1611,6 +1617,7 @@ pub mod test {
         pub flexible: bool,
         pub activation_priority: u32,
         pub pane: Option<Entity<Pane>>,
+        pub starts_open: bool,
     }
     actions!(test_only, [ToggleTestPanel]);
 
@@ -1629,6 +1636,7 @@ pub mod test {
                 flexible: false,
                 activation_priority,
                 pane: None,
+                starts_open: false,
             }
         }
 
@@ -1753,6 +1761,10 @@ pub mod test {
 
         fn pane(&self) -> Option<Entity<Pane>> {
             self.pane.clone()
+        }
+
+        fn starts_open(&self, _window: &Window, _cx: &App) -> bool {
+            self.starts_open
         }
     }
 
